@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindStep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+KR:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM — Organic Warmth
+   Philosophy: 숲 속 오두막의 아침, 손으로 쓴 일기장
+   Unforgettable detail: 종이 질감 + 먹 번지는 듯한 accent
+═══════════════════════════════════════════ */
+:root {
+  /* Palette — 가을 아침 */
+  --paper:      #FDFCF9;   /* 따뜻한 크림 베이스 */
+  --paper-2:    #F7F4EE;   /* 살짝 어두운 크림 */
+  --paper-3:    #EDE8DF;   /* 깊은 베이지 */
+  --ink:        #2A2825;   /* 거의 검은 갈색 */
+  --ink-2:      #6B6560;   /* 미드 톤 */
+  --ink-3:      #9E9891;   /* 연한 잿빛 */
+  --sage:       #7A9E8E;   /* 세이지 그린 */
+  --sage-deep:  #4E7A6A;   /* 깊은 세이지 */
+  --sage-pale:  #C4D9D3;   /* 아주 연한 세이지 */
+  --terra:      #C58B75;   /* 테라코타 */
+  --terra-pale: #EDD9D0;   /* 연한 테라코타 */
+  --gold:       #B8913A;   /* 가을 골드 */
+  --gold-pale:  #EDE0C4;   /* 연한 골드 */
+  --border:     rgba(42,40,37,0.09);
+
+  /* Typography */
+  --display: 'Instrument Serif', Georgia, serif;
+  --body:    'Noto Sans KR', sans-serif;
+  --mono:    'DM Mono', monospace;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft:   cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-weight: 400;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Subtle paper grain */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23grain)' opacity='0.028'/%3E%3C/svg%3E");
+}
+
+/* ── Screens ── */
+.screen {
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+}
+.screen.active { display: flex; }
+
+/* Staggered entrance animation */
+.screen.active > * {
+  animation: riseIn var(--dur, 0.55s) var(--delay, 0s) var(--ease-out) both;
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Typography scale ── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 300;
+}
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 5vw, 2.8rem);
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.display-italic {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+}
+.heading {
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 3.5vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.body-lg { font-size: 1rem; line-height: 1.85; color: var(--ink-2); }
+.body-sm { font-size: 0.85rem; line-height: 1.75; color: var(--ink-2); }
+.caption  { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em; color: var(--ink-3); }
+
+/* ── Card ── */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow:
+    0 1px 2px rgba(42,40,37,0.04),
+    0 4px 16px rgba(42,40,37,0.06),
+    0 0 0 0.5px rgba(42,40,37,0.04) inset;
+  transition: transform 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft);
+}
+.card:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(42,40,37,0.04), 0 8px 24px rgba(42,40,37,0.09); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.8rem;
+  border-radius: 100px;
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s var(--ease-soft);
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.01em;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.2s;
+}
+.btn:hover::after { background: rgba(255,255,255,0.12); }
+.btn:active { transform: scale(0.975); }
+
+.btn-primary {
+  background: var(--sage-deep);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(78,122,106,0.3);
+}
+.btn-primary:hover {
+  background: #3d6456;
+  box-shadow: 0 4px 16px rgba(78,122,106,0.4);
+  transform: translateY(-1px) scale(1.01);
+}
+
+.btn-ghost {
+  background: var(--paper-2);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+  background: var(--paper-3);
+  color: var(--ink);
+  transform: translateY(-1px) scale(1.01);
+}
+
+.btn-terra {
+  background: var(--terra);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(197,139,117,0.3);
+}
+.btn-terra:hover { background: #b37a63; transform: translateY(-1px) scale(1.01); }
+
+.btn-sm { padding: 0.5rem 1.2rem; font-size: 0.82rem; }
+.btn-xs { padding: 0.35rem 0.85rem; font-size: 0.75rem; }
+
+/* ── Divider ── */
+.ruled-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+  margin: 0.25rem 0;
+}
+.short-rule {
+  width: 32px; height: 1.5px;
+  background: var(--sage);
+  border-radius: 1px;
+  margin: 0.75rem auto;
+}
+
+/* ── Pill / tag ── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  font-weight: 400;
+}
+.pill-sage  { background: var(--sage-pale); color: var(--sage-deep); }
+.pill-terra { background: var(--terra-pale); color: #8A4A36; }
+.pill-gold  { background: var(--gold-pale); color: #7A5C1A; }
+.pill-ink   { background: var(--paper-2); color: var(--ink-2); border: 1px solid var(--border); }
+
+/* ── Flex helpers ── */
+.col { display: flex; flex-direction: column; align-items: center; }
+.row { display: flex; align-items: center; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 0.75rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-6 { margin-top: 1.5rem; }
+.mt-8 { margin-top: 2rem; }
+
+/* ═══════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════ */
+#s-nav {
+  background: var(--paper);
+  justify-content: flex-start;
+  padding-bottom: 2rem;
+}
+
+/* Top bar */
+.topbar {
+  width: 100%;
+  padding: 1.2rem 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(253,252,249,0.8);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  --dur: 0.4s; --delay: 0s;
+}
+.wordmark {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.01em;
+}
+.wordmark-dot {
+  width: 7px; height: 7px;
+  background: var(--sage);
+  border-radius: 50%;
+  display: inline-block;
+}
+.streak-chip {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--paper-2);
+  padding: 0.3rem 0.8rem;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+}
+
+/* Quote display */
+.quote-wrap {
+  width: 100%;
+  max-width: 560px;
+  padding: 1.5rem 1.5rem 0;
+  --dur: 0.55s; --delay: 0.05s;
+}
+.quote-card {
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  border-left: 2.5px solid var(--sage);
+  border-radius: 0 16px 16px 0;
+  background: linear-gradient(105deg, var(--paper-2), var(--paper));
+  position: relative;
+  transition: all 0.25s var(--ease-soft);
+}
+.quote-card:hover {
+  border-left-color: var(--terra);
+  transform: translateX(2px);
+  box-shadow: -2px 0 12px rgba(197,139,117,0.12);
+}
+.quote-card::after {
+  content: '탭 → 새 문구';
+  position: absolute;
+  bottom: 0.5rem; right: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.quote-card:hover::after { opacity: 1; }
+.quote-mood {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+}
+.quote-text {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+@keyframes quoteSwap {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.quote-text.swap { animation: quoteSwap 0.35s var(--ease-out) both; }
+
+/* Clarity band */
+.clarity-wrap {
+  width: 100%;
+  max-width: 560px;
+  padding: 1rem 1.5rem 0;
+  --dur: 0.55s; --delay: 0.1s;
+}
+.clarity-band {
+  padding: 1.1rem 1.4rem;
+  border-radius: 18px;
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.clarity-orb {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  transition: all 0.6s var(--ease-out);
+}
+.clarity-orb.lv-foggy  { background: #E8E3DA; }
+.clarity-orb.lv-hazy   { background: var(--sage-pale); }
+.clarity-orb.lv-clear  { background: #D4EAE0; }
+.clarity-orb.lv-bright { background: var(--gold-pale); }
+.clarity-info { flex: 1; min-width: 0; }
+.clarity-label { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; color: var(--ink-3); margin-bottom: 0.3rem; }
+.clarity-track { height: 5px; background: rgba(42,40,37,0.07); border-radius: 100px; overflow: hidden; }
+.clarity-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 1.2s var(--ease-out);
+}
+.clarity-fill.lv-foggy  { background: linear-gradient(90deg, #B0A090, #C4B4A0); }
+.clarity-fill.lv-hazy   { background: linear-gradient(90deg, var(--sage-pale), var(--sage)); }
+.clarity-fill.lv-clear  { background: linear-gradient(90deg, var(--sage), var(--sage-deep)); }
+.clarity-fill.lv-bright { background: linear-gradient(90deg, var(--gold-pale), var(--gold)); }
+.clarity-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+.clarity-score {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--ink);
+  line-height: 1;
+}
+.clarity-level-name {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+/* Stats row */
+.stats-wrap {
+  width: 100%;
+  max-width: 560px;
+  padding: 0.75rem 1.5rem 0;
+  --dur: 0.55s; --delay: 0.15s;
+}
+.stats-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.stat-tile {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  border-radius: 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  text-align: center;
+  transition: all 0.2s var(--ease-soft);
+}
+.stat-tile:hover { background: var(--paper-3); transform: translateY(-1px); }
+.stat-num {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  color: var(--ink);
+  line-height: 1;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.stat-lbl { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.1em; color: var(--ink-3); }
+
+/* Nav grid */
+.nav-wrap {
+  width: 100%;
+  max-width: 560px;
+  padding: 0.75rem 1.5rem 0;
+  --dur: 0.55s; --delay: 0.2s;
+}
+.nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.nav-tile {
+  padding: 1.4rem 1.3rem;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.22s var(--ease-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: 0 1px 3px rgba(42,40,37,0.05);
+  position: relative;
+  overflow: hidden;
+}
+.nav-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(122,158,142,0.04) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.nav-tile:hover {
+  border-color: rgba(122,158,142,0.3);
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 4px 20px rgba(42,40,37,0.09);
+}
+.nav-tile:hover::before { opacity: 1; }
+.nav-tile:active { transform: translateY(0) scale(0.99); }
+.nav-icon { font-size: 1.6rem; line-height: 1; }
+.nav-title {
+  font-family: var(--display);
+  font-size: 1rem;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.nav-sub { font-size: 0.73rem; color: var(--ink-3); line-height: 1.45; }
+
+/* ═══════════════════════════════════════
+   SPEED BUMP
+═══════════════════════════════════════ */
+#speed-bump {
+  position: fixed; inset: 0;
+  background: rgba(253,252,249,0.97);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 500;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s var(--ease-soft);
+}
+#speed-bump.active { opacity: 1; pointer-events: all; }
+
+.bump-card {
+  max-width: 340px; width: 90%;
+  padding: 2.5rem 2rem;
+  border-radius: 28px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 40px rgba(42,40,37,0.1);
+  text-align: center;
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.5s var(--ease-spring);
+}
+#speed-bump.active .bump-card { transform: translateY(0) scale(1); }
+
+.bump-resist-chip {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: var(--sage-pale); color: var(--sage-deep);
+  border-radius: 100px;
+  font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em;
+  padding: 0.28rem 0.75rem;
+  margin-bottom: 1.5rem;
+  opacity: 0; animation: none;
+}
+.bump-active .bump-resist-chip { animation: riseIn 0.5s 0.1s var(--ease-out) both; }
+
+/* Large ring */
+.bump-ring { position: relative; width: 120px; height: 120px; margin: 0 auto 1.5rem; }
+.bump-ring svg { transform: rotate(-90deg); }
+.bump-ring-bg   { stroke: var(--paper-3); }
+.bump-ring-fill {
+  stroke: var(--sage-deep);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+  filter: drop-shadow(0 0 4px rgba(78,122,106,0.3));
+}
+.bump-ring-inner {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.bump-num {
+  font-family: var(--display);
+  font-size: 2.4rem;
+  color: var(--ink);
+  line-height: 1;
+  transition: color 0.5s;
+}
+.bump-num.winning { color: var(--sage-deep); }
+.bump-num-sub { font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.14em; color: var(--ink-3); }
+
+/* Step dots */
+.bump-steps {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin: 1.2rem 0;
+  opacity: 0;
+}
+.bump-active .bump-steps { animation: riseIn 0.5s 0.7s var(--ease-out) both; }
+.bump-step-item { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.bump-step-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--paper-3); border: 1.5px solid var(--border);
+  transition: all 0.4s var(--ease-spring);
+}
+.bump-step-dot.on { background: var(--sage-deep); border-color: var(--sage-deep); box-shadow: 0 0 8px rgba(78,122,106,0.4); transform: scale(1.2); }
+.bump-step-lbl { font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; color: var(--ink-3); transition: color 0.3s; }
+.bump-step-lbl.on { color: var(--sage-deep); }
+.bump-connector { width: 28px; height: 1px; background: var(--border); margin: 0 0.2rem; margin-bottom: 1rem; }
+
+.bump-headline {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+  opacity: 0;
+}
+.bump-active .bump-headline { animation: riseIn 0.5s 0.35s var(--ease-out) both; }
+.bump-subtext {
+  font-size: 0.82rem; line-height: 1.7; color: var(--ink-2);
+  margin-bottom: 1.2rem; opacity: 0;
+}
+.bump-active .bump-subtext { animation: riseIn 0.5s 0.5s var(--ease-out) both; }
+.bump-skip {
+  font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em;
+  color: var(--ink-3); background: none; border: none; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+  display: none; transition: color 0.2s; margin-top: 0.5rem;
+}
+.bump-skip:hover { color: var(--ink-2); }
+
+/* ═══════════════════════════════════════
+   CHECK-IN
+═══════════════════════════════════════ */
+#s-checkin {
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  gap: 0;
+}
+.checkin-card {
+  width: 100%; max-width: 480px;
+  padding: 2.5rem 2rem;
+  border-radius: 28px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 20px rgba(42,40,37,0.06);
+  --dur: 0.55s; --delay: 0s;
+}
+.checkin-opts { display: flex; flex-direction: column; gap: 0.5rem; margin: 1.4rem 0; }
+.checkin-opt {
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  font-family: var(--body);
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  display: flex; align-items: center; gap: 0.8rem;
+  transition: all 0.2s var(--ease-soft);
+  line-height: 1.4;
+}
+.checkin-opt:hover { border-color: var(--sage); background: rgba(122,158,142,0.05); transform: translateX(2px); }
+.checkin-opt.selected { border-color: var(--sage-deep); background: rgba(78,122,106,0.07); }
+.opt-icon { font-size: 1.1rem; flex-shrink: 0; }
+.checkin-reply {
+  display: none;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  background: var(--paper-2);
+  border-left: 2.5px solid var(--sage);
+  margin-bottom: 1rem;
+  font-size: 0.87rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+  animation: riseIn 0.35s var(--ease-out) both;
+}
+
+/* ═══════════════════════════════════════
+   BREATH
+═══════════════════════════════════════ */
+#s-breath {
+  background: linear-gradient(180deg, #EDF3F0 0%, var(--paper) 100%);
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  gap: 0;
+}
+.breath-header {
+  text-align: center;
+  margin-bottom: 0.25rem;
+  --dur: 0.5s; --delay: 0s;
+}
+.breath-orb-wrap {
+  position: relative;
+  width: 200px; height: 200px;
+  margin: 0 auto;
+  --dur: 0.6s; --delay: 0.05s;
+}
+.breath-orb {
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, var(--sage-pale), var(--sage-deep));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow:
+    0 0 0 12px rgba(122,158,142,0.08),
+    0 0 40px rgba(78,122,106,0.2);
+  transition: box-shadow 0.5s;
+}
+.breath-orb.inhale { animation: breathGrow 4s ease-in-out forwards; }
+.breath-orb.exhale { animation: breathShrink 6s ease-in-out forwards; }
+.breath-orb.hold   { animation: breathPulse 1.2s ease-in-out infinite; }
+@keyframes breathGrow   { from{transform:scale(0.68)} to{transform:scale(1.14)} }
+@keyframes breathShrink { from{transform:scale(1.14)} to{transform:scale(0.68)} }
+@keyframes breathPulse  { 0%,100%{box-shadow:0 0 0 12px rgba(122,158,142,0.06),0 0 30px rgba(78,122,106,0.15)} 50%{box-shadow:0 0 0 20px rgba(122,158,142,0.1),0 0 60px rgba(78,122,106,0.3)} }
+.breath-label {
+  font-family: var(--display);
+  font-size: 1rem;
+  color: rgba(255,255,255,0.9);
+  font-style: italic;
+}
+.breath-info {
+  text-align: center;
+  margin-top: 1.4rem;
+  --dur: 0.5s; --delay: 0.1s;
+}
+.breath-phase-txt {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--sage-deep);
+  margin-bottom: 0.3rem;
+}
+.breath-count-num {
+  font-family: var(--display);
+  font-size: 3rem;
+  color: var(--ink);
+  line-height: 1;
+}
+.breath-pips {
+  display: flex; gap: 0.5rem; justify-content: center;
+  margin: 1rem 0;
+  --dur: 0.5s; --delay: 0.15s;
+}
+.breath-pip {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(42,40,37,0.1);
+  border: 1.5px solid rgba(42,40,37,0.12);
+  transition: all 0.4s var(--ease-spring);
+}
+.breath-pip.done {
+  background: var(--sage-deep);
+  border-color: var(--sage-deep);
+  box-shadow: 0 0 8px rgba(78,122,106,0.35);
+  transform: scale(1.15);
+}
+.breath-actions { --dur: 0.5s; --delay: 0.2s; }
+
+/* ═══════════════════════════════════════
+   ACTION
+═══════════════════════════════════════ */
+#s-action {
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  gap: 0;
+}
+.action-card {
+  width: 100%; max-width: 460px;
+  padding: 0;
+  border-radius: 28px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 20px rgba(42,40,37,0.07);
+  overflow: hidden;
+  --dur: 0.55s; --delay: 0s;
+}
+.action-top-band {
+  height: 4px;
+  background: linear-gradient(90deg, var(--sage), var(--sage-deep), var(--terra));
+  width: 100%;
+}
+.action-body { padding: 2rem 2rem 1.6rem; text-align: center; }
+.action-emoji-big {
+  font-size: 3.5rem;
+  line-height: 1;
+  display: block;
+  margin-bottom: 1rem;
+  transition: transform 0.3s var(--ease-spring);
+}
+.action-emoji-big:hover { transform: scale(1.08) rotate(3deg); }
+.action-title {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+.action-meta {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.action-desc {
+  font-size: 0.87rem;
+  line-height: 1.8;
+  color: var(--ink-2);
+  max-width: 340px;
+  margin: 0 auto 1.4rem;
+}
+
+/* Timer ring */
+.timer-ring-wrap { width: 90px; height: 90px; margin: 0 auto 1.2rem; position: relative; display: none; }
+.timer-ring-wrap svg { transform: rotate(-90deg); }
+.t-track { stroke: var(--paper-3); }
+.t-fill  { stroke: var(--sage-deep); stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 3px rgba(78,122,106,0.3)); }
+.timer-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 1.4rem; color: var(--ink);
+}
+.action-btns { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+.action-footer { padding: 0 2rem 1.6rem; }
+
+/* ═══════════════════════════════════════
+   DONE — Micro-Incentive
+═══════════════════════════════════════ */
+#s-done {
+  background: linear-gradient(180deg, #EDF3F0 0%, var(--paper) 60%);
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+#particle-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+
+.done-inner {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 400px;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* Reward ring */
+.reward-ring-wrap { position: relative; width: 160px; height: 160px; margin-bottom: 1.2rem; }
+.rr-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+circle.rr-track { stroke: rgba(42,40,37,0.08); }
+circle.rr-fill  {
+  stroke: var(--sage-deep);
+  stroke-linecap: round;
+  stroke-dasharray: 408.41;
+  stroke-dashoffset: 408.41;
+  transition: stroke-dashoffset 1.8s var(--ease-out);
+  filter: drop-shadow(0 0 6px rgba(78,122,106,0.3));
+}
+.reward-emoji-center {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.5rem;
+  transform: scale(0); opacity: 0;
+  transition: transform 0.6s var(--ease-spring), opacity 0.3s;
+}
+.reward-pulse {
+  position: absolute; inset: -14px;
+  border-radius: 50%;
+  border: 2px solid var(--sage-pale);
+  opacity: 0; transform: scale(1);
+}
+
+/* Staggered reveal */
+.done-block {
+  width: 100%; text-align: center;
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+}
+.done-block.show { opacity: 1; transform: translateY(0); }
+
+.done-achievement-eye {
+  font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.2em;
+  color: var(--sage-deep); text-transform: uppercase; margin-bottom: 0.2rem;
+}
+.done-title-main {
+  font-family: var(--display); font-size: 1.7rem;
+  color: var(--ink); line-height: 1.2;
+}
+
+/* Chips */
+.done-chips { display: flex; gap: 0.45rem; justify-content: center; flex-wrap: wrap; margin: 0.5rem 0; }
+.done-chip {
+  padding: 0.32rem 0.85rem; border-radius: 100px;
+  font-family: var(--mono); font-size: 0.65rem;
+  transform: scale(0.5); opacity: 0;
+  transition: transform 0.45s var(--ease-spring), opacity 0.3s;
+}
+.done-chip.pop { transform: scale(1); opacity: 1; }
+.chip-pts     { background: var(--sage-deep); color: #fff; }
+.chip-clarity { background: var(--gold-pale); color: #7A5C1A; }
+.chip-streak  { background: var(--paper-2); color: var(--ink-2); border: 1px solid var(--border); }
+
+/* Clarity mini */
+.done-clarity-card {
+  width: 100%;
+  padding: 1.1rem 1.3rem;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  text-align: left;
+  margin: 0.4rem 0;
+  box-shadow: 0 1px 8px rgba(42,40,37,0.05);
+}
+.dc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+.dc-lbl { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em; color: var(--ink-3); }
+.dc-val { font-family: var(--display); font-size: 0.95rem; color: var(--sage-deep); }
+.dc-bar { height: 6px; background: var(--paper-3); border-radius: 100px; overflow: hidden; margin-bottom: 0.4rem; }
+.dc-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--sage-pale), var(--sage-deep)); width: 0%; transition: width 1.5s var(--ease-out); }
+.dc-lvs { display: flex; justify-content: space-between; }
+.dc-lv-item { font-family: var(--mono); font-size: 0.55rem; color: var(--ink-3); }
+.dc-lv-item.new { color: var(--sage-deep); }
+
+/* Level-up overlay */
+.levelup-ov {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(253,252,249,0.92);
+  backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.levelup-ov.show { opacity: 1; pointer-events: all; }
+.levelup-icon { font-size: 4.5rem; animation: lvBigPop 0.7s var(--ease-spring) both; margin-bottom: 0.5rem; }
+@keyframes lvBigPop { from{transform:scale(0) rotate(-15deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+.levelup-title { font-family: var(--display); font-size: 2rem; color: var(--ink); margin-bottom: 0.2rem; }
+.levelup-sub { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.16em; color: var(--sage-deep); margin-bottom: 1.5rem; text-transform: uppercase; }
+
+/* ═══════════════════════════════════════
+   INSIGHT
+═══════════════════════════════════════ */
+#s-insight {
+  justify-content: flex-start;
+  padding: 0 0 3rem;
+  overflow-y: auto;
+  align-items: center;
+}
+.insight-inner {
+  width: 100%; max-width: 480px;
+  padding: 1.5rem 1.5rem 0;
+  display: flex; flex-direction: column; gap: 0.85rem;
+}
+
+/* Hero metric */
+.hero-card {
+  padding: 1.6rem 1.6rem 1.4rem;
+  border-radius: 22px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 16px rgba(42,40,37,0.06);
+  position: relative; overflow: hidden;
+  --dur: 0.5s; --delay: 0.05s;
+}
+.hero-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--sage), var(--gold));
+}
+.hero-eyebrow { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.16em; color: var(--ink-3); margin-bottom: 0.6rem; }
+.hero-main { display: flex; align-items: flex-end; gap: 0.7rem; margin-bottom: 0.9rem; }
+.hero-pct { font-family: var(--display); font-size: 3.8rem; color: var(--ink); line-height: 1; }
+.hero-pct-unit { font-family: var(--display); font-size: 1.2rem; color: var(--ink-2); margin-bottom: 0.4rem; }
+.hero-delta {
+  display: inline-flex; align-items: center; gap: 0.2rem;
+  font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.08em;
+  padding: 0.22rem 0.65rem; border-radius: 100px; margin-bottom: 0.4rem;
+}
+.delta-up   { background: rgba(122,158,142,0.12); color: var(--sage-deep); }
+.delta-down { background: rgba(197,139,117,0.12); color: #A05040; }
+.delta-flat { background: var(--paper-2); color: var(--ink-3); }
+
+/* Sparkline */
+.spark-wrap { width: 100%; height: 44px; margin-bottom: 0.5rem; }
+.spark-svg { width: 100%; height: 100%; overflow: visible; }
+.spark-area { fill: rgba(78,122,106,0.06); }
+.spark-line { fill: none; stroke: var(--sage); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.spark-dot { fill: var(--paper); stroke: var(--sage); stroke-width: 1.5; }
+.spark-dot.today { fill: var(--sage-deep); }
+.spark-label { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.08em; color: var(--ink-3); }
+.hero-warning { display:none; margin-top:0.6rem; padding:0.55rem 0.8rem; background:rgba(197,139,117,0.1); border-radius:10px; font-size:0.78rem; color:#A05040; border:1px solid rgba(197,139,117,0.2); }
+.hero-warning.show { display:block; }
+
+/* Secondary stats */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; --dur:0.5s; --delay:0.1s; }
+.stat-card {
+  padding: 1.1rem 1rem;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  text-align: center;
+  box-shadow: 0 1px 6px rgba(42,40,37,0.04);
+}
+.sc-num { font-family: var(--display); font-size: 2.1rem; color: var(--ink); line-height: 1; display: block; margin-bottom: 0.25rem; }
+.sc-lbl { font-family: var(--mono); font-size: 0.57rem; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+
+/* Charts */
+.chart-card {
+  padding: 1.3rem 1.3rem;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 6px rgba(42,40,37,0.04);
+  --dur:0.5s; --delay:0.15s;
+}
+.chart-head { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; color: var(--ink-3); margin-bottom: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
+.chart-legend { display:flex; gap:0.7rem; }
+.legend-item { display:flex; align-items:center; gap:0.3rem; font-size:0.55rem; color:var(--ink-3); }
+.legend-dot { width:6px; height:6px; border-radius:50%; }
+.bar-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.45rem; }
+.bar-day { font-family:var(--mono); font-size:0.58rem; color:var(--ink-3); width:20px; }
+.bar-track { flex:1; height:6px; background:var(--paper-3); border-radius:100px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:100px; background:var(--sage); }
+.bar-fill.w { background:var(--sage-pale); }
+.clar-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.45rem; }
+.clar-day { font-family:var(--mono); font-size:0.58rem; color:var(--ink-3); width:20px; }
+.clar-track { flex:1; height:6px; background:var(--paper-3); border-radius:100px; overflow:hidden; }
+.clar-fill { height:100%; border-radius:100px; background:linear-gradient(90deg, var(--sage-pale), var(--sage-deep)); }
+.clar-val { font-family:var(--mono); font-size:0.56rem; color:var(--ink-3); width:28px; text-align:right; }
+
+/* Badges */
+.badges-card {
+  padding: 1.3rem;
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 6px rgba(42,40,37,0.04);
+  --dur:0.5s; --delay:0.2s;
+}
+.badges-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.5rem; margin-top: 0.8rem; }
+.badge-tile {
+  padding: 0.9rem 0.5rem;
+  border-radius: 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  text-align: center;
+  transition: all 0.2s var(--ease-soft);
+}
+.badge-tile.earned {
+  background: rgba(122,158,142,0.08);
+  border-color: rgba(122,158,142,0.3);
+}
+.badge-tile.earned:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 4px 12px rgba(78,122,106,0.12); }
+.badge-tile.locked { opacity: 0.35; filter: grayscale(0.8); }
+.badge-e { font-size: 1.4rem; display: block; margin-bottom: 0.3rem; }
+.badge-n { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.07em; color: var(--ink-3); }
+.badge-tile.earned .badge-n { color: var(--sage-deep); }
+
+/* Insight topbar */
+.insight-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  --dur:0.5s; --delay:0s;
+}
+
+/* ═══ [4] VISUAL POLISH — Unhurried transitions ═══
+   모든 전환을 0.55s ease-in-out 기준으로 통일.
+   서두르지 않는 경험 = 사용자가 생각할 시간을 준다.
+═══════════════════════════════════════════════════ */
+:root {
+  --transition-page:   0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-ui:     0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.65s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Page-level fade: screens cross-fade slowly */
+.screen { transition: opacity var(--transition-page); }
+.screen:not(.active) { opacity: 0; }
+.screen.active { opacity: 1; }
+
+/* All screen children rise in more slowly */
+.screen.active > * {
+  animation: riseIn 0.65s var(--delay, 0s) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* Buttons: slower hover state */
+.btn {
+  transition: all var(--transition-ui) !important;
+}
+.checkin-opt  { transition: all var(--transition-ui) !important; }
+.nav-tile     { transition: all var(--transition-ui) !important; }
+.badge-tile   { transition: all var(--transition-ui) !important; }
+.clarity-orb  { transition: all var(--transition-ui) !important; }
+.clarity-fill { transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+
+/* Done-block reveals: unhurried */
+.done-block {
+  transition: opacity 0.65s cubic-bezier(0.4,0,0.2,1),
+              transform 0.65s cubic-bezier(0.4,0,0.2,1) !important;
+}
+.done-chip {
+  transition: transform 0.6s cubic-bezier(0.34,1.4,0.64,1),
+              opacity 0.4s ease !important;
+}
+/* Reward ring fill: slower */
+circle.rr-fill {
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.4,0,0.2,1) !important;
+}
+/* Clarity bar fill: slower */
+.dc-fill {
+  transition: width 1.8s cubic-bezier(0.4,0,0.2,1) !important;
+}
+
+/* Speed bump card entrance: slower spring */
+#speed-bump.active .bump-card {
+  transition: transform 0.7s cubic-bezier(0.34,1.4,0.64,1) !important;
+}
+/* Bump resist chip, headline, subtext */
+.bump-active .bump-resist-chip { animation-duration: 0.7s !important; }
+.bump-active .bump-headline    { animation-duration: 0.7s !important; animation-delay: 0.4s !important; }
+.bump-active .bump-subtext     { animation-duration: 0.7s !important; animation-delay: 0.65s !important; }
+.bump-active .bump-steps       { animation-duration: 0.7s !important; animation-delay: 0.85s !important; }
+
+/* ═══ [1] URGENT BYPASS — Flexible Flow ═══ */
+.urgent-divider {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin: 1.2rem 0 0.75rem;
+  color: var(--ink-3);
+}
+.urgent-divider::before,
+.urgent-divider::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+.urgent-or {
+  font-family: var(--mono); font-size: 0.58rem;
+  letter-spacing: 0.14em; color: var(--ink-3);
+  flex-shrink: 0;
+}
+.urgent-btn {
+  width: 100%;
+  padding: 0.8rem 1.2rem;
+  border-radius: 14px;
+  border: 1.5px dashed var(--border);
+  background: transparent;
+  font-family: var(--body); font-size: 0.87rem;
+  color: var(--ink-2); cursor: pointer;
+  transition: all var(--transition-ui);
+  text-align: center;
+  line-height: 1.4;
+}
+.urgent-btn:hover {
+  border-color: var(--terra);
+  background: rgba(197,139,117,0.05);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.urgent-note {
+  font-family: var(--mono); font-size: 0.56rem;
+  letter-spacing: 0.09em; color: var(--ink-3);
+  text-align: center; margin-top: 0.5rem;
+  line-height: 1.6;
+}
+
+/* ═══ [2] CONTEXTUAL TIME LABEL ═══ */
+.action-time-label {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-family: var(--mono); font-size: 0.58rem;
+  letter-spacing: 0.12em; color: var(--ink-3);
+  background: var(--paper-2); border: 1px solid var(--border);
+  padding: 0.22rem 0.7rem; border-radius: 100px;
+  margin-bottom: 0.75rem;
+}
+
+
+.badge-unlock {
+  position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%) translateY(-100px);
+  background: var(--ink); color: var(--paper);
+  padding: 0.65rem 1.3rem; border-radius: 100px;
+  font-size: 0.84rem; font-family: var(--body);
+  transition: transform 0.42s var(--ease-spring);
+  z-index: 700; white-space: nowrap;
+  display: flex; align-items: center; gap: 0.5rem;
+  box-shadow: 0 4px 20px rgba(42,40,37,0.2);
+}
+.badge-unlock.show { transform: translateX(-50%) translateY(0); }
+
+#toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--ink); color: var(--paper);
+  padding: 0.65rem 1.3rem; border-radius: 100px;
+  font-size: 0.82rem; font-family: var(--body);
+  transition: transform 0.38s var(--ease-out);
+  z-index: 800; white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(42,40,37,0.2);
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body>
+
+<!-- Level-up overlay -->
+<div class="levelup-ov" id="levelup-ov" onclick="closeLevelup()">
+  <div class="levelup-icon" id="lu-icon">☀️</div>
+  <div class="levelup-title" id="lu-title">레벨 업!</div>
+  <div class="levelup-sub" id="lu-sub">HAZY → CLEAR</div>
+  <button class="btn btn-primary btn-sm">계속하기</button>
+</div>
+
+<!-- Speed Bump -->
+<div id="speed-bump">
+  <div class="bump-card" id="bump-card">
+    <div class="bump-resist-chip" id="bump-resist-chip">🧠&nbsp; 충동 저항 중</div>
+
+    <div class="bump-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle class="bump-ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="6"/>
+        <circle class="bump-ring-fill" id="bump-prog" cx="60" cy="60" r="50" fill="none" stroke-width="6"
+          stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+      </svg>
+      <div class="bump-ring-inner">
+        <div class="bump-num" id="bump-num">5</div>
+        <div class="bump-num-sub">seconds</div>
+      </div>
+    </div>
+
+    <div class="bump-steps" id="bump-steps">
+      <div class="bump-step-item">
+        <div class="bump-step-dot" id="bstep-0"></div>
+        <div class="bump-step-lbl" id="bslbl-0">충동</div>
+      </div>
+      <div class="bump-connector"></div>
+      <div class="bump-step-item">
+        <div class="bump-step-dot" id="bstep-1"></div>
+        <div class="bump-step-lbl" id="bslbl-1">저항</div>
+      </div>
+      <div class="bump-connector"></div>
+      <div class="bump-step-item">
+        <div class="bump-step-dot" id="bstep-2"></div>
+        <div class="bump-step-lbl" id="bslbl-2">선택</div>
+      </div>
+    </div>
+
+    <p class="bump-headline" id="bump-headline">지금 당신의 전두엽이<br><em style="font-family:var(--display);font-style:italic;">도파민 회로를 이기고 있어요</em></p>
+    <p class="bump-subtext" id="bump-subtext">이 5초가 쌓여 새로운 습관이 됩니다.<br>잠시 호흡하며 생각해보세요.</p>
+    <button class="bump-skip" id="bump-skip" onclick="skipBump()">건너뛰기</button>
+  </div>
+</div>
+
+<!-- ═══════ HOME ═══════ -->
+<section class="screen active" id="s-nav">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="wordmark">
+      <span class="wordmark-dot"></span>
+      MindStep
+    </div>
+    <div class="streak-chip">🔥 <span id="streak-label">0d</span>&nbsp;streak</div>
+  </div>
+
+  <!-- Quote -->
+  <div class="quote-wrap" onclick="rotateQuote()">
+    <div class="quote-card" id="quote-card">
+      <div class="quote-mood" id="quote-mood">…</div>
+      <div class="quote-text" id="quote-text">로딩 중…</div>
+    </div>
+  </div>
+
+  <!-- Clarity -->
+  <div class="clarity-wrap">
+    <div class="clarity-band">
+      <div class="clarity-orb lv-foggy" id="clarity-orb">🌫️</div>
+      <div class="clarity-info">
+        <div class="clarity-label">맑은 정신 지수</div>
+        <div class="clarity-track">
+          <div class="clarity-fill lv-foggy" id="clarity-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="clarity-right">
+        <div class="clarity-score" id="clarity-score">0</div>
+        <div class="clarity-level-name" id="clarity-level-name">FOGGY</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-wrap">
+    <div class="stats-row">
+      <div class="stat-tile">
+        <span class="stat-num" id="nav-attempts">0</span>
+        <span class="stat-lbl">충동 관찰</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num" id="nav-wins">0</span>
+        <span class="stat-lbl">의식적 선택</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-num" id="nav-pts">0</span>
+        <span class="stat-lbl">총 포인트</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav-wrap">
+    <div class="nav-grid">
+      <div class="nav-tile" onclick="goCheckin()">
+        <div class="nav-icon">🧠</div>
+        <div class="nav-title">도파민 체크인</div>
+        <div class="nav-sub">왜 폰을 들었는지 생각해보기</div>
+      </div>
+      <div class="nav-tile" onclick="goBreath()">
+        <div class="nav-icon">🌬️</div>
+        <div class="nav-title">마인드풀 브레이크</div>
+        <div class="nav-sub">심호흡으로 회로 끊기</div>
+      </div>
+      <div class="nav-tile" onclick="triggerSpeedBump('action')">
+        <div class="nav-icon">⚡</div>
+        <div class="nav-title">실천 대안 <span style="font-family:var(--mono);font-size:0.5rem;color:var(--ink-3);">5s</span></div>
+        <div class="nav-sub">1~5분짜리 의미 있는 활동</div>
+      </div>
+      <div class="nav-tile" onclick="showScreen('s-insight')">
+        <div class="nav-icon">📊</div>
+        <div class="nav-title">중독 리포트</div>
+        <div class="nav-sub">극복률 추이와 배지 보기</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ CHECK-IN ═══════ -->
+<section class="screen" id="s-checkin">
+  <div class="checkin-card" style="--dur:0.55s;--delay:0s">
+    <div class="eyebrow" style="margin-bottom:0.6rem;">도파민 체크인</div>
+    <h2 class="heading">지금 왜 폰을<br><span class="display-italic">들었나요?</span></h2>
+    <div class="short-rule"></div>
+    <p class="body-sm" style="margin-bottom:0.2rem;">3초만 솔직하게 생각해보세요.</p>
+
+    <div class="checkin-opts">
+      <button class="checkin-opt" data-val="bored"    onclick="selectCheckin(this)"><span class="opt-icon">😶</span> 그냥 심심해서, 아무 생각 없이</button>
+      <button class="checkin-opt" data-val="stressed" onclick="selectCheckin(this)"><span class="opt-icon">😤</span> 스트레스를 잊으려고</button>
+      <button class="checkin-opt" data-val="procras"  onclick="selectCheckin(this)"><span class="opt-icon">🙈</span> 해야 할 일을 미루려고</button>
+      <button class="checkin-opt" data-val="lonely"   onclick="selectCheckin(this)"><span class="opt-icon">💭</span> 외롭거나 연결감이 필요해서</button>
+      <button class="checkin-opt" data-val="purpose"  onclick="selectCheckin(this)"><span class="opt-icon">🎯</span> 찾아볼 게 있어서 (목적 있음)</button>
+    </div>
+
+    <div class="checkin-reply" id="checkin-reply">
+      <span id="checkin-msg"></span>
+    </div>
+
+    <!-- CTA row -->
+    <div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('s-nav')">← 홈</button>
+      <button class="btn btn-primary btn-sm" id="checkin-next" style="display:none" onclick="goBreath()">심호흡 하러 가기 →</button>
+    </div>
+
+    <!-- ① Flexible Flow: urgent bypass -->
+    <div class="urgent-divider">
+      <span class="urgent-or">or</span>
+    </div>
+    <button class="urgent-btn" onclick="urgentBypass()">
+      ⚡ 지금 정말 급한 용건이 있어요
+    </button>
+    <p class="urgent-note">건너뛰어도 괜찮아요. 의지력을 쓴 것도 기록됩니다.</p>
+  </div>
+</section>
+
+<!-- ═══════ BREATH ═══════ -->
+<section class="screen" id="s-breath">
+  <div class="breath-header">
+    <div class="eyebrow">마인드풀 브레이크</div>
+    <h2 class="heading" style="margin-top:0.3rem;">천천히 <span class="display-italic">숨을 쉬어요</span></h2>
+    <p class="body-sm" style="margin-top:0.3rem;">3사이클이면 뇌가 리셋됩니다</p>
+  </div>
+
+  <div class="breath-orb-wrap" style="margin-top:1.5rem;">
+    <div class="breath-orb" id="breath-orb">
+      <span class="breath-label" id="breath-label">준비</span>
+    </div>
+  </div>
+
+  <div class="breath-info">
+    <div class="breath-phase-txt" id="breath-phase">시작 버튼을 눌러주세요</div>
+    <div class="breath-count-num" id="breath-count">—</div>
+  </div>
+
+  <div class="breath-pips">
+    <div class="breath-pip" id="pip-0"></div>
+    <div class="breath-pip" id="pip-1"></div>
+    <div class="breath-pip" id="pip-2"></div>
+  </div>
+
+  <div class="breath-actions" style="display:flex;gap:0.5rem;">
+    <button class="btn btn-ghost btn-sm" onclick="skipBreathHome()">← 그냥 나갈게요</button>
+    <button class="btn btn-primary" id="breath-btn" onclick="startBreath()">시작하기</button>
+  </div>
+</section>
+
+<!-- ═══════ ACTION ═══════ -->
+<section class="screen" id="s-action">
+  <div class="eyebrow" style="margin-bottom:0.6rem;--dur:0.4s;--delay:0s">실천 대안 추천</div>
+  <div class="action-card">
+    <div class="action-top-band"></div>
+    <div class="action-body">
+      <!-- ② contextual time label -->
+      <div class="action-time-label" id="act-time-label">🌅 오전 추천</div>
+      <span class="action-emoji-big" id="act-emoji">🚰</span>
+      <div class="action-title" id="act-title">물 한 잔 마시기</div>
+      <div class="action-meta">
+        <span class="pill pill-ink" id="act-dur">1분</span>
+        <span class="pill pill-sage" id="act-pts">⚡ +10pt · 🧠 +12</span>
+      </div>
+      <p class="action-desc" id="act-desc">천천히 물 한 잔을 마시며 몸의 감각에 집중해보세요.</p>
+
+      <div class="timer-ring-wrap" id="timer-ring">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle class="t-track" cx="45" cy="45" r="37" fill="none" stroke-width="5"/>
+          <circle class="t-fill" id="t-fill" cx="45" cy="45" r="37" fill="none" stroke-width="5"
+            stroke-dasharray="232.48" stroke-dashoffset="232.48"/>
+        </svg>
+        <div class="timer-num" id="timer-num">—</div>
+      </div>
+
+      <div class="action-btns">
+        <button class="btn btn-ghost btn-sm" onclick="pickAction()">🔀 다른 거</button>
+        <button class="btn btn-primary btn-sm" id="act-btn" onclick="startActionTimer()">지금 시작!</button>
+      </div>
+    </div>
+  </div>
+  <!-- ③ zero-guilt quit -->
+  <div style="margin-top:1rem;">
+    <button class="btn btn-ghost btn-sm" onclick="quitAction()">오늘은 그냥 갈게요</button>
+  </div>
+</section>
+
+<!-- ═══════ DONE ═══════ -->
+<section class="screen" id="s-done">
+  <canvas id="particle-canvas"></canvas>
+  <div class="done-inner">
+
+    <div class="reward-ring-wrap">
+      <svg class="rr-svg" width="160" height="160" viewBox="0 0 160 160">
+        <circle class="rr-track" cx="80" cy="80" r="65" fill="none" stroke-width="5"/>
+        <circle class="rr-fill" id="rr-fill" cx="80" cy="80" r="65" fill="none" stroke-width="5"/>
+      </svg>
+      <div class="reward-pulse" id="reward-pulse"></div>
+      <div class="reward-emoji-center" id="reward-emoji">🌿</div>
+    </div>
+
+    <div class="done-block" id="db-0" style="margin-top:0.5rem;">
+      <div class="done-achievement-eye">달성</div>
+      <div class="done-title-main" id="done-title">해냈어요!</div>
+    </div>
+
+    <div class="done-block" id="db-1">
+      <div class="done-chips">
+        <div class="done-chip chip-pts"     id="dc-pts">+10 포인트</div>
+        <div class="done-chip chip-clarity" id="dc-clarity">🧠 +12 clarity</div>
+        <div class="done-chip chip-streak"  id="dc-streak">🔥 0일 연속</div>
+      </div>
+    </div>
+
+    <div class="done-block" id="db-2" style="width:100%;max-width:340px;">
+      <div class="done-clarity-card">
+        <div class="dc-head">
+          <span class="dc-lbl">맑은 정신 지수</span>
+          <span class="dc-val" id="dc-val">0 → 0</span>
+        </div>
+        <div class="dc-bar"><div class="dc-fill" id="dc-fill"></div></div>
+        <div class="dc-lvs">
+          <span class="dc-lv-item" id="dc-lv-from">🌫️ FOGGY</span>
+          <span class="dc-lv-item new" id="dc-lv-to">☀️ CLEAR</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="done-block" id="db-3">
+      <div style="display:flex;gap:0.5rem;justify-content:center;">
+        <button class="btn btn-ghost btn-sm" onclick="showScreen('s-nav')">← 홈으로</button>
+        <button class="btn btn-primary btn-sm" onclick="triggerSpeedBump('action')">또 하기</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════ INSIGHT ═══════ -->
+<section class="screen" id="s-insight">
+  <div class="insight-inner">
+
+    <div class="insight-topbar">
+      <div>
+        <div class="eyebrow" style="margin-bottom:0.2rem;">중독 리포트</div>
+        <h2 class="heading" style="font-size:1.3rem;">내 패턴을 <span class="display-italic">관찰해볼까요?</span></h2>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('s-nav')">← 홈</button>
+    </div>
+
+    <!-- Hero: Win Rate -->
+    <div class="hero-card">
+      <div class="hero-eyebrow">이번 주 핵심 지표 — 의식적 선택률</div>
+      <div class="hero-main">
+        <div class="hero-pct" id="hero-pct">—</div>
+        <div>
+          <div class="hero-pct-unit">%</div>
+          <div class="hero-delta delta-flat" id="hero-delta">—</div>
+        </div>
+      </div>
+      <div class="spark-wrap">
+        <svg class="spark-svg" id="spark-svg" viewBox="0 0 300 40" preserveAspectRatio="none">
+          <path class="spark-area" id="spark-area" d=""/>
+          <path class="spark-line" id="spark-line" d=""/>
+        </svg>
+      </div>
+      <div class="spark-label">7일 의식적 선택률 추이</div>
+      <div class="hero-warning" id="hero-warning">💛 오늘 선택률이 평소보다 조금 낮아요. 그래도 여기 있는 것 자체가 의미 있어요.</div>
+    </div>
+
+    <!-- Stats grid -->
+    <div class="stats-grid">
+      <div class="stat-card"><span class="sc-num" id="ins-attempts">0</span><span class="sc-lbl">충동 관찰</span></div>
+      <div class="stat-card"><span class="sc-num" id="ins-wins">0</span><span class="sc-lbl">의식적 선택</span></div>
+      <div class="stat-card"><span class="sc-num" id="ins-pts">0</span><span class="sc-lbl">총 포인트</span></div>
+      <div class="stat-card"><span class="sc-num" id="ins-bypass">0</span><span class="sc-lbl">의지력 사용 ⚡</span></div>
+    </div>
+
+    <!-- Weekly chart -->
+    <div class="chart-card">
+      <div class="chart-head">
+        <span>WEEKLY PATTERN — 도파민 탐색 vs 의식적 선택</span>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div>충동 관찰</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--sage-pale)"></div>의식적 선택</div>
+        </div>
+      </div>
+      <div id="week-bars"></div>
+    </div>
+
+    <!-- Clarity chart -->
+    <div class="chart-card">
+      <div class="chart-head">CLARITY SCORE — 주간 맑음 지수</div>
+      <div id="clarity-history"></div>
+    </div>
+
+    <!-- Badges -->
+    <div class="badges-card">
+      <div class="eyebrow">획득 배지</div>
+      <div class="badges-grid" id="badges-grid"></div>
+    </div>
+
+  </div>
+</section>
+
+<div class="badge-unlock" id="badge-unlock"><span id="bu-emoji"></span><span id="bu-text"></span></div>
+<div id="toast"></div>
+
+<script>
+/* ═══════════════ QUOTES ═══════════════ */
+const QUOTES = [
+  {type:'playful', mood:'😄  친구 모드', text:'또 인스타 보러 가니? 어제도 봤잖아.'},
+  {type:'playful', mood:'😄  친구 모드', text:'유튜브 "5분만"이 어떻게 끝나는지 우리 둘 다 알잖아.'},
+  {type:'playful', mood:'😄  친구 모드', text:'숏폼 50개 봤는데 기억나는 거 있어? 솔직히.'},
+  {type:'playful', mood:'😄  친구 모드', text:'지금 폰 든 거 알아. 근데 진짜 볼 게 있긴 해?'},
+  {type:'playful', mood:'😄  친구 모드', text:'스크롤하다 자려고 했지? 뇌는 이미 알고 있어.'},
+  {type:'serious', mood:'🧘  철학 모드', text:'당신의 시간은 도파민보다 소중합니다.'},
+  {type:'serious', mood:'🧘  철학 모드', text:'주의력은 근육이에요. 쓸수록 강해지거나, 낭비될수록 약해집니다.'},
+  {type:'serious', mood:'🧘  철학 모드', text:'지금 이 순간은 다시 오지 않습니다. 스크롤로 채울 건가요?'},
+  {type:'serious', mood:'🧘  철학 모드', text:'무의식적인 선택이 쌓여 삶의 방향이 됩니다.'},
+  {type:'serious', mood:'🧘  철학 모드', text:'집중력은 21세기의 가장 희귀한 자원입니다.'},
+];
+let lastQI = -1;
+function rotateQuote() {
+  let i; do { i = Math.floor(Math.random()*QUOTES.length); } while(i===lastQI);
+  lastQI = i; const q = QUOTES[i];
+  document.getElementById('quote-mood').textContent = q.mood;
+  const txt = document.getElementById('quote-text');
+  txt.classList.remove('swap'); void txt.offsetWidth; txt.classList.add('swap');
+  txt.textContent = q.text;
+}
+
+/* ═══════════════ STATE ═══════════════ */
+const SK='mindstep_v4';
+function load(){try{return JSON.parse(localStorage.getItem(SK))||def();}catch{return def();}}
+function save(s){localStorage.setItem(SK,JSON.stringify(s));}
+function def(){return{totalPoints:0,streak:0,lastActiveDate:'',days:{}};}
+function todayKey(){return new Date().toISOString().slice(0,10);}
+function getToday(s){
+  const k=todayKey();
+  if(!s.days[k])s.days[k]={attempts:0,wins:0,clarityScore:0,urgentBypasses:0};
+  if(!s.days[k].urgentBypasses)s.days[k].urgentBypasses=0;
+  return s.days[k];
+}
+
+/* ─── Time context ─── */
+function getTimeSlot(){
+  const h=new Date().getHours();
+  if(h>=5  && h<12) return 'morning';   // 05–11
+  if(h>=12 && h<18) return 'afternoon'; // 12–17
+  if(h>=18 && h<23) return 'evening';   // 18–22
+  return 'night';                        // 23–04
+}
+const TIME_LABELS={morning:'🌅 오전 추천',afternoon:'☀️ 오후 추천',evening:'🌆 저녁 추천',night:'🌙 밤 추천'};
+let state=load();
+
+function addAttempt(){getToday(state).attempts++;save(state);}
+function addWin(pts,clarity){
+  const t=getToday(state);
+  t.wins++; state.totalPoints+=pts;
+  t.clarityScore=Math.min(100,(t.clarityScore||0)+clarity);
+  const today=todayKey();
+  if(state.lastActiveDate!==today){
+    const y=new Date();y.setDate(y.getDate()-1);const yk=y.toISOString().slice(0,10);
+    state.streak=(state.lastActiveDate===yk)?state.streak+1:1;
+    state.lastActiveDate=today;
+  }
+  checkBadges(); save(state);
+}
+
+/* ═══════════════ CLARITY ═══════════════ */
+const LEVELS=[
+  {min:0,  max:24, key:'foggy', label:'FOGGY', icon:'🌫️'},
+  {min:25, max:49, key:'hazy',  label:'HAZY',  icon:'⛅'},
+  {min:50, max:74, key:'clear', label:'CLEAR', icon:'☀️'},
+  {min:75, max:100,key:'bright',label:'BRIGHT',icon:'✨'},
+];
+function getLevel(s){return LEVELS.find(l=>s>=l.min&&s<=l.max)||LEVELS[0];}
+
+function refreshClarity(){
+  const cs=getToday(state).clarityScore||0; const lv=getLevel(cs);
+  document.getElementById('clarity-score').textContent=cs;
+  document.getElementById('clarity-level-name').textContent=lv.label;
+  const orb=document.getElementById('clarity-orb');
+  orb.textContent=lv.icon; orb.className='clarity-orb lv-'+lv.key;
+  const fill=document.getElementById('clarity-fill');
+  fill.style.width=cs+'%'; fill.className='clarity-fill lv-'+lv.key;
+}
+
+/* ═══════════════ BADGES ═══════════════ */
+const BADGES=[
+  {id:'b1',emoji:'🌱',name:'첫 걸음',  req:s=>s.totalPoints>=10},
+  {id:'b2',emoji:'💧',name:'수분 충전', req:s=>s.totalPoints>=20},
+  {id:'b3',emoji:'🌿',name:'마음챙김',  req:s=>s.totalPoints>=50},
+  {id:'b4',emoji:'🔥',name:'3일 연속',  req:s=>s.streak>=3},
+  {id:'b5',emoji:'⚡',name:'에너지100', req:s=>s.totalPoints>=100},
+  {id:'b6',emoji:'☀️',name:'맑은 하루', req:s=>(getToday(s).clarityScore||0)>=75},
+  {id:'b7',emoji:'🏆',name:'포인트300', req:s=>s.totalPoints>=300},
+  {id:'b8',emoji:'✨',name:'브라이트',  req:s=>(getToday(s).clarityScore||0)>=100},
+  {id:'b9',emoji:'🎯',name:'7일 연속',  req:s=>s.streak>=7},
+];
+let earnedSet=new Set();
+function initBadges(){BADGES.forEach(b=>{if(b.req(state))earnedSet.add(b.id);});}
+function checkBadges(){BADGES.forEach(b=>{if(!earnedSet.has(b.id)&&b.req(state)){earnedSet.add(b.id);showBadgeUnlock(b);}});}
+let buT;
+function showBadgeUnlock(b){
+  document.getElementById('bu-emoji').textContent=b.emoji+' ';
+  document.getElementById('bu-text').textContent='배지 획득: '+b.name+'!';
+  const el=document.getElementById('badge-unlock');
+  el.classList.add('show'); clearTimeout(buT);
+  buT=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+/* ═══════════════ SPEED BUMP ═══════════════ */
+const BUMP_CIRC=314.16;
+let bumpDest=null,bumpSec=5,bumpInt=null;
+const BUMP_MSGS=[
+  {h:'지금 당신의 전두엽이\n도파민 회로를 이기고 있어요',s:'이 5초가 쌓여 새로운 습관이 됩니다.\n잠시 호흡하며 생각해보세요.'},
+  {h:'이 5초가\n어제의 당신과 다릅니다',s:'충동에 반응하지 않는 뇌를\n지금 훈련하는 중이에요.'},
+  {h:'잠깐의 멈춤이\n당신의 선택권을 되찾아줍니다',s:'스크롤은 도파민을 빌려옵니다.\n이 5초는 당신이 직접 만드는 것.'},
+];
+
+function triggerSpeedBump(dest){
+  bumpDest=dest; bumpSec=5;
+  const bump=document.getElementById('speed-bump');
+  const card=document.getElementById('bump-card');
+  bump.classList.add('active');
+  card.classList.remove('bump-active'); void card.offsetWidth; card.classList.add('bump-active');
+  const m=BUMP_MSGS[Math.floor(Math.random()*BUMP_MSGS.length)];
+  document.getElementById('bump-headline').innerHTML=m.h.replace('\n','<br><em style="font-family:var(--display);font-style:italic;">').replace('\n','</em>');
+  document.getElementById('bump-subtext').textContent=m.s.replace('\n',' ');
+  document.getElementById('bump-num').textContent=5;
+  document.getElementById('bump-num').className='bump-num';
+  document.getElementById('bump-prog').style.strokeDashoffset=BUMP_CIRC;
+  document.getElementById('bump-skip').style.display='none';
+  ['bstep-0','bstep-1','bstep-2'].forEach((id,i)=>{
+    document.getElementById(id).classList.toggle('on',i===0);
+    document.getElementById('bslbl-'+i).classList.toggle('on',i===0);
+  });
+  setTimeout(()=>{if(bump.classList.contains('active'))document.getElementById('bump-skip').style.display='inline';},2200);
+  clearInterval(bumpInt);
+  bumpInt=setInterval(()=>{
+    bumpSec--;
+    document.getElementById('bump-num').textContent=bumpSec;
+    document.getElementById('bump-prog').style.strokeDashoffset=BUMP_CIRC*(bumpSec/5);
+    if(bumpSec<=2)document.getElementById('bump-num').classList.add('winning');
+    if(bumpSec===3)setStep(1);
+    if(bumpSec===0){setStep(2);clearInterval(bumpInt);closeBump();}
+  },1000);
+}
+function setStep(idx){
+  for(let i=0;i<=idx;i++){
+    document.getElementById('bstep-'+i).classList.add('on');
+    document.getElementById('bslbl-'+i).classList.add('on');
+  }
+}
+/* ═══ 3. ZERO-GUILT — warm farewell copy ═══ */
+const WARM_GOODBYES=[
+  '이해해요. 조금 이따 다시 만나요 🌿',
+  '괜찮아요. 오늘 여기까지 온 것만으로도 충분해요.',
+  '당신의 속도로 천천히. 언제든 다시 올 수 있어요 ☁️',
+  '급할 땐 급한 걸 하세요. 여기 항상 있을게요.',
+  '잘 다녀오세요. 나중에 같이 숨 한 번 쉬어요 🌬️',
+  '지금은 그게 맞는 선택일 수 있어요. 판단하지 않아요.',
+];
+function randGoodbye(){return WARM_GOODBYES[Math.floor(Math.random()*WARM_GOODBYES.length)];}
+
+/* ─ urgent bypass ─ */
+function urgentBypass(){
+  getToday(state).urgentBypasses++;
+  save(state);
+  showToast(randGoodbye());
+  showScreen('s-nav');
+}
+
+/* ─ quit mid-action ─ */
+function quitAction(){
+  stopActionTimer();
+  showToast(randGoodbye());
+  showScreen('s-nav');
+}
+
+/* ─ skip breath ─ */
+function skipBreathHome(){
+  stopBreath();
+  showToast(randGoodbye());
+  showScreen('s-nav');
+}
+
+/* ─ skip speed bump (soft) ─ */
+function skipBump(){
+  clearInterval(bumpInt);
+  document.getElementById('speed-bump').classList.remove('active');
+  showToast(randGoodbye());
+  // still navigate to destination but no forced wait
+  if(bumpDest==='action') goAction();
+}
+
+function closeBump(){
+  document.getElementById('speed-bump').classList.remove('active');
+  clearInterval(bumpInt);
+  if(bumpDest==='action') goAction();
+}
+
+/* ═══ ROUTING ═══ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='s-nav')refreshNav();
+  if(id==='s-insight')refreshInsight();
+}
+function refreshNav(){
+  const t=getToday(state);
+  document.getElementById('nav-attempts').textContent=t.attempts;
+  document.getElementById('nav-wins').textContent=t.wins;
+  document.getElementById('nav-pts').textContent=state.totalPoints;
+  document.getElementById('streak-label').textContent=state.streak+'d';
+  refreshClarity();
+}
+function goCheckin(){
+  addAttempt();
+  document.querySelectorAll('.checkin-opt').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('checkin-reply').style.display='none';
+  document.getElementById('checkin-next').style.display='none';
+  showScreen('s-checkin');
+}
+function goBreath(){
+  stopBreath(); breathCycle=0;
+  document.querySelectorAll('.breath-pip').forEach(p=>p.classList.remove('done'));
+  document.getElementById('breath-orb').className='breath-orb';
+  document.getElementById('breath-label').textContent='준비';
+  document.getElementById('breath-phase').textContent='시작 버튼을 눌러주세요';
+  document.getElementById('breath-count').textContent='—';
+  document.getElementById('breath-btn').textContent='시작하기';
+  document.getElementById('breath-btn').onclick=startBreath;
+  showScreen('s-breath');
+}
+function goAction(){stopActionTimer();pickAction();showScreen('s-action');}
+
+/* CHECK-IN */
+const CI={
+  bored:'심심함은 창의력의 씨앗이에요. 지금 이 순간, 스크롤 없이 뭘 할 수 있을까요?',
+  stressed:'스트레스에 스크롤은 잠깐의 도피예요. 심호흡 3번이 더 효과적입니다.',
+  procras:'미루고 싶은 마음, 충분히 이해해요. 딱 2분만 시작해봐요. 시작이 9할이에요.',
+  lonely:'연결이 필요할 때 SNS는 오히려 더 외롭게 만들어요. 가까운 사람에게 문자 한 통은 어때요?',
+  purpose:'목적이 있는 사용은 괜찮아요! 할 일을 마치고 바로 내려놓는 연습을 해보세요. 👍'
+};
+function selectCheckin(el){
+  document.querySelectorAll('.checkin-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('checkin-msg').textContent=CI[el.dataset.val];
+  const r=document.getElementById('checkin-reply');
+  r.style.display='block'; r.style.animation='none'; void r.offsetWidth; r.style.animation='';
+  document.getElementById('checkin-next').style.display='inline-flex';
+}
+
+/* BREATH */
+let breathTimer=null,breathCycle=0;
+function startBreath(){document.getElementById('breath-btn').style.display='none';runCycle();}
+function runCycle(){
+  if(breathCycle>=3){finishBreath();return;}
+  const orb=document.getElementById('breath-orb');
+  const lbl=document.getElementById('breath-label');
+  const ph=document.getElementById('breath-phase');
+  const cnt=document.getElementById('breath-count');
+  orb.className='breath-orb inhale';lbl.textContent='들이마셔요';ph.textContent='INHALE';
+  let s=4;cnt.textContent=s;
+  breathTimer=setInterval(()=>{s--;cnt.textContent=s>0?s:'';if(s<=0)clearInterval(breathTimer);},1000);
+  setTimeout(()=>{
+    clearInterval(breathTimer);
+    orb.className='breath-orb hold';lbl.textContent='참아요';ph.textContent='HOLD';
+    s=2;cnt.textContent=s;
+    breathTimer=setInterval(()=>{s--;cnt.textContent=s>0?s:'';if(s<=0)clearInterval(breathTimer);},1000);
+    setTimeout(()=>{
+      clearInterval(breathTimer);
+      orb.className='breath-orb exhale';lbl.textContent='내쉬어요';ph.textContent='EXHALE';
+      s=6;cnt.textContent=s;
+      breathTimer=setInterval(()=>{s--;cnt.textContent=s>0?s:'';if(s<=0)clearInterval(breathTimer);},1000);
+      setTimeout(()=>{
+        clearInterval(breathTimer);
+        document.getElementById('pip-'+breathCycle).classList.add('done');
+        breathCycle++;runCycle();
+      },6000);
+    },2000);
+  },4000);
+}
+function finishBreath(){
+  document.getElementById('breath-orb').className='breath-orb';
+  document.getElementById('breath-label').textContent='완료';
+  document.getElementById('breath-phase').textContent='훌륭해요 🌿';
+  document.getElementById('breath-count').textContent='';
+  addWin(5,8);refreshClarity();
+  showToast('심호흡 완료! +5pt  +8 clarity 🌬️');
+  const btn=document.getElementById('breath-btn');
+  btn.textContent='실천 대안 보기 →';btn.style.display='inline-flex';
+  btn.onclick=()=>triggerSpeedBump('action');
+}
+function stopBreath(){clearInterval(breathTimer);breathTimer=null;}
+
+/* ACTIONS */
+/* ═══ 2. CONTEXTUAL ACTIONS — tagged by time slot ═══ */
+const ACTIONS=[
+  // morning: 생산적, 활동적
+  {emoji:'📖',title:'책 한 페이지 읽기',      dur:'3분',pts:20,clarity:22,secs:180,slots:['morning','afternoon'],
+   desc:'아무 책이나 한 페이지만. 처음엔 집중 안 돼도 괜찮아요. 시작이 중요합니다.'},
+  {emoji:'✍️',title:'오늘 할 일 3가지 쓰기',  dur:'2분',pts:15,clarity:17,secs:120,slots:['morning'],
+   desc:'종이나 메모장에 오늘 꼭 해야 할 것 딱 3가지만 적어보세요. 하루가 달라집니다.'},
+  {emoji:'🪑',title:'스쿼트 10개',            dur:'1분',pts:20,clarity:20,secs:60, slots:['morning','afternoon'],
+   desc:'짧은 운동으로 도파민을 건강하게 충전하세요. 몸을 움직이면 기분이 달라집니다.'},
+  {emoji:'🌤',title:'창문 열고 하늘 보기',    dur:'2분',pts:15,clarity:18,secs:120,slots:['morning','afternoon','evening'],
+   desc:'화면에서 눈을 떼고 먼 곳을 바라보세요. 눈의 피로도 풀리고 기분도 맑아집니다.'},
+  // afternoon: 집중, 연결
+  {emoji:'☎️',title:'가까운 사람에게 연락',   dur:'5분',pts:30,clarity:25,secs:300,slots:['afternoon','evening'],
+   desc:'가족이나 친구에게 짧은 안부 문자 하나. SNS가 아닌 진짜 연결을 경험하세요.'},
+  {emoji:'🎵',title:'좋아하는 노래 한 곡',    dur:'4분',pts:15,clarity:15,secs:240,slots:['afternoon','evening'],
+   desc:'폰을 내려놓고 눈 감고 음악만 들어보세요. 멀티태스킹 없이 음악에만 집중하기.'},
+  {emoji:'🚰',title:'물 한 잔 마시기',         dur:'1분',pts:10,clarity:12,secs:60, slots:['morning','afternoon','evening','night'],
+   desc:'천천히 물 한 잔을 마시며 몸의 감각에 집중해보세요. 수분 보충과 마음챙김을 동시에.'},
+  // evening: 전환, 회복
+  {emoji:'🪴',title:'화분에 물 주기',          dur:'1분',pts:10,clarity:12,secs:60, slots:['morning','evening'],
+   desc:'작은 생명을 돌보는 행위는 마음을 따뜻하게 합니다. 없으면 손을 씻어보세요.'},
+  {emoji:'🧘',title:'제자리 스트레칭',         dur:'3분',pts:20,clarity:20,secs:180,slots:['afternoon','evening'],
+   desc:'목, 어깨, 허리를 천천히 풀어주세요. 앉아있던 몸이 감사해할 거예요.'},
+  // night: 정적, 침착
+  {emoji:'✍️',title:'오늘 감사한 것 3가지',    dur:'2분',pts:15,clarity:18,secs:120,slots:['evening','night'],
+   desc:'오늘 하루 좋았던 것 딱 3가지만 써보세요. 자기 전 두뇌를 따뜻하게 정리하는 루틴.'},
+  {emoji:'🌬️',title:'심호흡 5번',             dur:'1분',pts:10,clarity:10,secs:60, slots:['morning','afternoon','evening','night'],
+   desc:'4-7-8 호흡법: 4초 들이마시고, 7초 참고, 8초 내쉬세요. 뇌가 리셋됩니다.'},
+  {emoji:'🌙',title:'내일 기대되는 것 상상',   dur:'2분',pts:12,clarity:14,secs:120,slots:['night'],
+   desc:'눈을 감고 내일 한 가지 좋은 일을 상상해보세요. 수면 전 뇌를 편안하게 만들어줍니다.'},
+  {emoji:'📓',title:'오늘 하루 한 줄 일기',    dur:'2분',pts:15,clarity:16,secs:120,slots:['night'],
+   desc:'딱 한 줄이면 돼요. "오늘 ___ 했다." 짧을수록 오래 지속됩니다.'},
+];
+
+function pickContextualAction(){
+  const slot=getTimeSlot();
+  const pool=ACTIONS.filter(a=>a.slots.includes(slot));
+  const source=pool.length>0?pool:ACTIONS;
+  return source[Math.floor(Math.random()*source.length)];
+}
+let curAction=null,actInt=null,actRem=0;
+const CIRC=232.48;
+
+function pickAction(){
+  stopActionTimer();
+  const a=pickContextualAction();
+  curAction=a;
+  document.getElementById('act-emoji').textContent=a.emoji;
+  document.getElementById('act-title').textContent=a.title;
+  document.getElementById('act-dur').textContent=a.dur;
+  document.getElementById('act-pts').textContent=`⚡ +${a.pts}pt · 🧠 +${a.clarity}`;
+  document.getElementById('act-desc').textContent=a.desc;
+  // show contextual time label
+  const slot=getTimeSlot();
+  document.getElementById('act-time-label').textContent=TIME_LABELS[slot];
+  document.getElementById('timer-ring').style.display='none';
+  document.getElementById('act-btn').textContent='지금 시작!';
+  document.getElementById('act-btn').onclick=startActionTimer;
+  document.getElementById('t-fill').style.strokeDashoffset=CIRC;
+  document.getElementById('timer-num').textContent='—';
+}
+function startActionTimer(){
+  if(!curAction)return;
+  document.getElementById('timer-ring').style.display='block';
+  actRem=curAction.secs;updateTimer();
+  document.getElementById('act-btn').textContent='포기 / 다른 거';
+  document.getElementById('act-btn').onclick=()=>{stopActionTimer();pickAction();};
+  actInt=setInterval(()=>{actRem--;updateTimer();if(actRem<=0){clearInterval(actInt);completeAction();}},1000);
+}
+function updateTimer(){
+  document.getElementById('t-fill').style.strokeDashoffset=CIRC*(1-actRem/curAction.secs);
+  const m=Math.floor(actRem/60),s=actRem%60;
+  document.getElementById('timer-num').textContent=m>0?`${m}:${String(s).padStart(2,'0')}`:s;
+}
+function stopActionTimer(){clearInterval(actInt);actInt=null;}
+
+/* COMPLETE */
+function completeAction(){
+  const before=getToday(state).clarityScore||0;
+  const prevLv=getLevel(before);
+  addWin(curAction.pts,curAction.clarity);
+  const after=getToday(state).clarityScore||0;
+  const newLv=getLevel(after);
+
+  document.getElementById('reward-emoji').textContent=curAction.emoji;
+  document.getElementById('done-title').textContent=curAction.title+' 완료!';
+  document.getElementById('dc-pts').textContent='+'+curAction.pts+' 포인트';
+  document.getElementById('dc-clarity').textContent='🧠 +'+curAction.clarity+' clarity';
+  document.getElementById('dc-streak').textContent='🔥 '+state.streak+'일 연속';
+  document.getElementById('dc-val').textContent=before+' → '+after;
+  document.getElementById('dc-lv-from').textContent=prevLv.icon+' '+prevLv.label;
+  document.getElementById('dc-lv-to').textContent=newLv.icon+' '+newLv.label;
+  document.getElementById('dc-lv-to').className='dc-lv-item'+(newLv.key!==prevLv.key?' new':'');
+  document.getElementById('dc-fill').style.width='0%';
+  document.getElementById('rr-fill').style.strokeDashoffset='408.41';
+  document.getElementById('reward-emoji').style.cssText='transform:scale(0);opacity:0;transition:none;';
+  ['db-0','db-1','db-2','db-3'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  document.querySelectorAll('.done-chip').forEach(c=>c.classList.remove('pop'));
+
+  showScreen('s-done');
+
+  setTimeout(()=>{ document.getElementById('rr-fill').style.strokeDashoffset='0'; },200);
+  setTimeout(()=>{
+    const em=document.getElementById('reward-emoji');
+    em.style.cssText='transform:scale(0);opacity:0;transition:transform 0.6s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;';
+    void em.offsetWidth;
+    em.style.transform='scale(1)'; em.style.opacity='1';
+  },380);
+  setTimeout(()=>animatePulse(),500);
+  setTimeout(()=>burstParticles(),600);
+  setTimeout(()=>document.getElementById('db-0').classList.add('show'),700);
+  setTimeout(()=>{
+    document.getElementById('db-1').classList.add('show');
+    setTimeout(()=>document.getElementById('dc-pts').classList.add('pop'),50);
+    setTimeout(()=>document.getElementById('dc-clarity').classList.add('pop'),200);
+    setTimeout(()=>document.getElementById('dc-streak').classList.add('pop'),350);
+  },1000);
+  setTimeout(()=>{
+    document.getElementById('db-2').classList.add('show');
+    setTimeout(()=>{ document.getElementById('dc-fill').style.width=after+'%'; },100);
+  },1400);
+  setTimeout(()=>document.getElementById('db-3').classList.add('show'),1800);
+  if(newLv.key!==prevLv.key) setTimeout(()=>showLevelup(newLv),2300);
+  refreshClarity();
+}
+
+function animatePulse(){
+  const p=document.getElementById('reward-pulse');
+  p.style.cssText='opacity:0.5;transform:scale(1);transition:none;';
+  void p.offsetWidth;
+  p.style.cssText='opacity:0;transform:scale(1.7);transition:opacity 1.2s ease,transform 1.2s ease;';
+}
+
+function burstParticles(){
+  const canvas=document.getElementById('particle-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth; canvas.height=canvas.offsetHeight;
+  const cx=canvas.width/2, cy=canvas.height*0.3;
+  const cols=['#7A9E8E','#C4D9D3','#B8913A','#EDE0C4','#4E7A6A','#EDD9D0','#C58B75'];
+  const ps=[];
+  for(let i=0;i<52;i++){
+    const ang=Math.random()*Math.PI*2;
+    const spd=1.5+Math.random()*5;
+    ps.push({x:cx,y:cy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-2.5,
+      size:2.5+Math.random()*5,color:cols[Math.floor(Math.random()*cols.length)],
+      life:1,decay:0.014+Math.random()*0.022,
+      rot:Math.random()*Math.PI*2,rotV:(Math.random()-0.5)*0.28,
+      shape:Math.random()<0.55?'circle':'rect'});
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height); let alive=false;
+    ps.forEach(p=>{
+      if(p.life<=0)return; alive=true;
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.1; p.vx*=0.99;
+      p.life-=p.decay; p.rot+=p.rotV;
+      ctx.save(); ctx.globalAlpha=Math.max(0,p.life);
+      ctx.fillStyle=p.color;
+      ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      if(p.shape==='circle'){ctx.beginPath();ctx.arc(0,0,p.size/2,0,Math.PI*2);ctx.fill();}
+      else ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);
+      ctx.restore();
+    });
+    if(alive)requestAnimationFrame(draw); else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+function showLevelup(lv){
+  document.getElementById('lu-icon').textContent=lv.icon;
+  document.getElementById('lu-title').textContent=lv.label+' 달성!';
+  document.getElementById('lu-sub').textContent='맑은 정신 지수 '+lv.label+' 레벨 도달';
+  document.getElementById('levelup-ov').classList.add('show');
+}
+function closeLevelup(){document.getElementById('levelup-ov').classList.remove('show');}
+
+/* INSIGHT */
+function refreshInsight(){
+  const t=getToday(state);
+  document.getElementById('ins-attempts').textContent=t.attempts;
+  document.getElementById('ins-wins').textContent=t.wins;
+  document.getElementById('ins-pts').textContent=state.totalPoints;
+  document.getElementById('ins-bypass').textContent=t.urgentBypasses||0;
+
+  const DNS=['일','월','화','수','목','금','토'];
+  const today=new Date(); let maxA=1; const wd=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    const data=state.days[k]||{attempts:0,wins:0,clarityScore:0};
+    maxA=Math.max(maxA,data.attempts);
+    const wr=data.attempts>0?Math.round((data.wins/data.attempts)*100):null;
+    wd.push({data,day:DNS[d.getDay()],winRate:wr,isToday:i===0});
+  }
+
+  // Hero
+  const todayWR=wd[6].winRate;
+  const weekRates=wd.map(d=>d.winRate).filter(r=>r!==null);
+  const avgWR=weekRates.length?Math.round(weekRates.reduce((a,b)=>a+b,0)/weekRates.length):null;
+  const prevWR=wd[5].winRate;
+
+  document.getElementById('hero-pct').textContent=todayWR!==null?todayWR:'—';
+  const dEl=document.getElementById('hero-delta');
+  if(todayWR!==null&&prevWR!==null){
+    const d=todayWR-prevWR;
+    dEl.textContent=(d>=0?'▲ +':'▼ ')+d+'% vs 어제';
+    dEl.className='hero-delta '+(d>0?'delta-up':d<0?'delta-down':'delta-flat');
+  } else { dEl.textContent='— 데이터 부족'; dEl.className='hero-delta delta-flat'; }
+
+  const warn=document.getElementById('hero-warning');
+  warn.className='hero-warning'+(todayWR!==null&&avgWR!==null&&todayWR<avgWR-10?' show':'');
+
+  drawSparkline(wd);
+
+  // Weekly bars
+  const barsEl=document.getElementById('week-bars'); barsEl.innerHTML='';
+  wd.forEach(({data,day})=>{
+    barsEl.innerHTML+=`<div class="bar-row">
+      <div class="bar-day">${day}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(data.attempts/maxA)*100}%"></div></div>
+      <div class="bar-track"><div class="bar-fill w" style="width:${(data.wins/Math.max(data.attempts,1))*100}%"></div></div>
+    </div>`;
+  });
+
+  // Clarity history
+  const cEl=document.getElementById('clarity-history'); cEl.innerHTML='';
+  wd.forEach(({data,day})=>{
+    const cs=data.clarityScore||0; const lv=getLevel(cs);
+    cEl.innerHTML+=`<div class="clar-row">
+      <div class="clar-day">${day}</div>
+      <div class="clar-track"><div class="clar-fill" style="width:${cs}%"></div></div>
+      <div class="clar-val">${lv.icon} ${cs}</div>
+    </div>`;
+  });
+
+  // Badges
+  const bEl=document.getElementById('badges-grid'); bEl.innerHTML='';
+  BADGES.forEach(b=>{
+    const earned=b.req(state);
+    bEl.innerHTML+=`<div class="badge-tile ${earned?'earned':'locked'}">
+      <span class="badge-e">${b.emoji}</span>
+      <span class="badge-n">${b.name}</span>
+    </div>`;
+  });
+}
+
+function drawSparkline(wd){
+  const svg=document.getElementById('spark-svg');
+  svg.querySelectorAll('.spark-dot').forEach(d=>d.remove());
+  const rates=wd.map(d=>d.winRate!==null?d.winRate:0);
+  const W=300,H=40,maxR=Math.max(100,...rates);
+  const pts=rates.map((r,i)=>({x:(i/(rates.length-1))*W,y:H-(r/maxR)*(H-8)-4}));
+  const lp=pts.map((p,i)=>(i===0?`M${p.x},${p.y}`:`L${p.x},${p.y}`)).join(' ');
+  document.getElementById('spark-line').setAttribute('d',lp);
+  document.getElementById('spark-area').setAttribute('d',`${lp} L${W},${H} L0,${H} Z`);
+  pts.forEach((p,i)=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',p.x); c.setAttribute('cy',p.y);
+    c.setAttribute('r',i===6?4:2.5);
+    c.setAttribute('class','spark-dot'+(i===6?' today':''));
+    svg.appendChild(c);
+  });
+}
+
+/* TOAST */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* INIT */
+initBadges(); rotateQuote(); refreshNav(); pickAction();
+</script>
+</body>
+</html>
